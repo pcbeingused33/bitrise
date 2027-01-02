@@ -261,6 +261,81 @@ func TestStrictResolution(t *testing.T) {
 				IsInstalled:   false,
 			},
 		},
+		{
+			name:              "latest installed version requested with no installed versions",
+			requestedVersion:  "installed",
+			installedVersions: []string{},
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "installed",
+			},
+		},
+		{
+			name:              "latest installed version requested with nil installed versions",
+			requestedVersion:  "installed",
+			installedVersions: nil,
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: nil,
+				RequestedVersion:  "installed",
+			},
+		},
+		{
+			name:              "latest installed version requested with empty string entry",
+			requestedVersion:  "installed",
+			installedVersions: []string{""},
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{""},
+				RequestedVersion:  "installed",
+			},
+		},
+		{
+			name:             "latest released version requested with no released versions",
+			requestedVersion: "latest",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: []string{},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "latest",
+			},
+		},
+		{
+			name:             "empty version requested with no released versions",
+			requestedVersion: "",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: []string{},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "latest",
+			},
+		},
+		{
+			name:             "latest released version requested with empty string entry",
+			requestedVersion: "latest",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: []string{""},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{""},
+				RequestedVersion:  "latest",
+			},
+		},
 	}
 
 	runVersionResolutionTests(t, tests, provider.ResolutionStrategyStrict)
@@ -635,6 +710,64 @@ func TestLatestInstalledResolution(t *testing.T) {
 				IsInstalled:   false,
 			},
 		},
+		{
+			name:             "empty version requested with installed versions",
+			requestedVersion: "",
+			installedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+				"3.4.2",
+			},
+			expectedResolution: asdf.VersionResolution{
+				VersionString: "3.4.1",
+				IsSemVer:      true,
+				SemVer:        version.Must(version.NewVersion("3.4.1")),
+				IsInstalled:   true,
+			},
+		},
+		{
+			name:              "empty version requested with no installed versions",
+			requestedVersion:  "",
+			installedVersions: []string{},
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "installed",
+			},
+		},
+		{
+			name:              "installed keyword requested with nil installed versions",
+			requestedVersion:  "installed",
+			installedVersions: nil,
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: nil,
+				RequestedVersion:  "installed",
+			},
+		},
+		{
+			name:              "latest keyword with latest installed strategy and no installed versions",
+			requestedVersion:  "latest",
+			installedVersions: []string{},
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "installed",
+			},
+		},
 	}
 
 	runVersionResolutionTests(t, tests, provider.ResolutionStrategyLatestInstalled)
@@ -1001,6 +1134,59 @@ func TestLatestReleasedResolution(t *testing.T) {
 				IsSemVer:      true,
 				SemVer:        version.Must(version.NewVersion("3.24.5-prerelease.rc5")),
 				IsInstalled:   false,
+			},
+		},
+		{
+			name:             "empty version requested with released versions",
+			requestedVersion: "",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: []string{
+				"3.3.0",
+				"3.4.1",
+			},
+			expectedResolution: asdf.VersionResolution{
+				VersionString: "3.4.1",
+				IsSemVer:      true,
+				SemVer:        version.Must(version.NewVersion("3.4.1")),
+				IsInstalled:   false,
+			},
+		},
+		{
+			name:             "empty version requested with no released versions",
+			requestedVersion: "",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: []string{},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "latest",
+			},
+		},
+		{
+			name:             "latest keyword requested with nil released versions",
+			requestedVersion: "latest",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: nil,
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: nil,
+				RequestedVersion:  "latest",
+			},
+		},
+		{
+			name:             "installed keyword with latest released strategy and no released versions",
+			requestedVersion: "installed",
+			installedVersions: []string{
+				"3.3.0",
+			},
+			releasedVersions: []string{},
+			expectedErr: &asdf.ErrNoMatchingVersion{
+				AvailableVersions: []string{},
+				RequestedVersion:  "latest",
 			},
 		},
 	}

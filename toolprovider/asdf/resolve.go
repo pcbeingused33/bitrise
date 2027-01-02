@@ -180,13 +180,13 @@ func resolveToAbsoluteLatestVersion(
 	case provider.ResolutionStrategyLatestInstalled:
 		// Fetch latest installed version
 		sortedInstalledVersions := logicallySortedVersions(installedVersions)
-		latestInstalled := sortedInstalledVersions[0]
-		if latestInstalled == "" {
+		if len(sortedInstalledVersions) == 0 || sortedInstalledVersions[0] == "" {
 			return VersionResolution{}, &ErrNoMatchingVersion{
 				AvailableVersions: installedVersions,
 				RequestedVersion:  "installed",
 			}
 		}
+		latestInstalled := sortedInstalledVersions[0]
 		semverV, err := version.NewVersion(latestInstalled)
 		return VersionResolution{
 			VersionString: latestInstalled,
@@ -197,13 +197,13 @@ func resolveToAbsoluteLatestVersion(
 	case provider.ResolutionStrategyLatestReleased:
 		// Fetch latest released version
 		sortedReleasedVersions := logicallySortedVersions(releasedVersions)
-		latestReleased := sortedReleasedVersions[0]
-		if latestReleased == "" {
+		if len(sortedReleasedVersions) == 0 || sortedReleasedVersions[0] == "" {
 			return VersionResolution{}, &ErrNoMatchingVersion{
 				AvailableVersions: releasedVersions,
 				RequestedVersion:  "latest",
 			}
 		}
+		latestReleased := sortedReleasedVersions[0]
 		isInstalled := slices.Contains(installedVersions, latestReleased)
 		semverV, err := version.NewVersion(latestReleased)
 		return VersionResolution{
